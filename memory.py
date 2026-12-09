@@ -73,7 +73,7 @@ def load_program(memory, filename):
                 return True
     
 
-    except FileNotFoundError:
+    except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError, OSError):
         print("ERROR: File not found")
         return False
 
