@@ -1,0 +1,7 @@
+; Invalid memory loading test
+
+00: 2005
+02 2107
+04: 52G1
+06: 123
+08: C000

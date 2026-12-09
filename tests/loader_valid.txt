@@ -1,0 +1,8 @@
+
+; Valid memory loading test
+
+00: 2005
+02: 2107
+
+04: 5201
+80: 0C
