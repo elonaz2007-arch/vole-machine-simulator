@@ -31,7 +31,7 @@ def execute(opcode, r, x, y, memory_data):
     global halted
 
     if opcode == 4:
-        registers[r] = registers[x]
+        registers[y] = registers[x]
 
     elif opcode == 5:
         result = registers[x] + registers[y]
