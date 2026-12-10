@@ -10,10 +10,9 @@ import cpu
 memory_data = memory.create_memory()
 
 # Load the integration program
-success = memory.load_program(
-    memory_data,
-    "tests/memory_io_integration.txt"
-)
+program_path = Path(__file__).resolve().parent / "memory_io_integration.txt"
+
+success = memory.load_program(memory_data, str(program_path))
 
 # Run the CPU
 if success:
@@ -22,3 +21,7 @@ if success:
     print("R1:", f"{cpu.registers[1]:02X}")
     print("R2:", f"{cpu.registers[2]:02X}")
     print("Memory[80]:", f"{memory.read_memory(memory_data, 0x80):02X}")
+    print("HALTED:", cpu.halted)
+
+else:
+    print("Program could not be loaded.")
