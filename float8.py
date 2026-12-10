@@ -23,6 +23,24 @@ def _normalize(sign: int, exponent: int, mantissa: int) -> int:
     return (sign << 7) | (exponent << 4) | mantissa
 
 
+def decode_float8(value: int) -> float:
+    if not isinstance(value, int) or not 0 <= value <= 255:
+        raise ValueError("value, 0–255 aralığında bir int olmalı")
+
+    sign = (value >> 7) & 1
+    exponent_bits = (value >> 4) & 0b111
+    mantissa_bits = value & 0b1111
+
+    if mantissa_bits == 0:
+        return 0.0
+
+    exponent = exponent_bits - 4
+    mantissa = mantissa_bits / 16
+    number = mantissa * (2.0 ** exponent)
+
+    return -number if sign else number
+
+
 def float8_add(a: int, b: int) -> int:
     if not isinstance(a, int) or not 0 <= a <= 255:
         raise ValueError("a, 0–255 aralığında bir int olmalı")
