@@ -30,8 +30,13 @@ def decode(instruction):
 def execute(opcode, r, x, y, memory_data):
     global halted, pc
 
-    if opcode == 4:
-        registers[x] = registers[y]
+    if opcode in (1, 2, 3):
+        memory.execute_memory_io(
+            opcode, r, x, y, registers, memory_data, output_list
+        )
+
+    elif opcode == 4:
+        registers[y] = registers[x]
 
     elif opcode == 5:
         result = registers[x] + registers[y]
