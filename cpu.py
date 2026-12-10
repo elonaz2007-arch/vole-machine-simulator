@@ -1,5 +1,6 @@
 
 import memory
+import float8
 
 registers = [0] * 16
 pc = 0
@@ -41,6 +42,9 @@ def execute(opcode, r, x, y, memory_data):
     elif opcode == 5:
         result = registers[x] + registers[y]
         registers[r] = result & 0xFF
+
+    elif opcode == 6:   
+        registers[r] = float8.float8_add(registers[x], registers[y])
 
     elif opcode == 7:
         registers[r] = registers[x] | registers[y]
