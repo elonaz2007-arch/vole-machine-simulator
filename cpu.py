@@ -28,10 +28,10 @@ def decode(instruction):
 
     return opcode, r, x, y
 def execute(opcode, r, x, y, memory_data):
-    global halted
+    global halted, pc
 
     if opcode == 4:
-        registers[y] = registers[x]
+        registers[x] = registers[y]
 
     elif opcode == 5:
         result = registers[x] + registers[y]
@@ -46,6 +46,16 @@ def execute(opcode, r, x, y, memory_data):
     elif opcode == 9:
         registers[r] = registers[x] ^ registers[y]
 
+    elif opcode == 10:
+        shift = y % 8
+        value = registers[r]
+        if shift != 0:
+            registers[r] = ((value >> shift) | (value << (8 - shift))) & 0xFF
+
+    elif opcode == 11:
+        if registers[r] == registers[0]:
+            pc = (x << 4) | y
+
     elif opcode == 12:
         halted = True
 
@@ -53,11 +63,11 @@ def execute(opcode, r, x, y, memory_data):
         print(f"INVALID INSTRUCTION at PC={(pc - 2) & 0xFF:02X}")
         halted = True
 
-
 def run(memory_data):
     global pc, ir, halted, steps
 
     registers[:] = [0] * 16
+    
     pc = 0
     ir = 0
     halted = False
@@ -70,6 +80,6 @@ def run(memory_data):
 
         steps += 1
         execute(opcode, r, x, y, memory_data)
-
+       
     if not halted and steps >= MAX_STEPS:
         print("STEP LIMIT REACHED")
