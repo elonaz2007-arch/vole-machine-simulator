@@ -1,0 +1,6 @@
+; Memory I/O integration test
+
+00: 212A
+02: 3180
+04: 1280
+06: C000
