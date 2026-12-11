@@ -28,12 +28,14 @@ def decode(instruction):
     y = instruction & 0xF
 
     return opcode, r, x, y
+
 def execute(opcode, r, x, y, memory_data):
     global halted, pc
 
-    if opcode in (1, 2, 3):
+    if opcode in (1, 2, 3, 0xD, 0xE, 0xF):
         memory.execute_memory_io(
-            opcode, r, x, y, registers, memory_data, output_list
+            opcode, r, x, y,
+            registers, memory_data, output_list
         )
 
     elif opcode == 4:
@@ -43,7 +45,7 @@ def execute(opcode, r, x, y, memory_data):
         result = registers[x] + registers[y]
         registers[r] = result & 0xFF
 
-    elif opcode == 6:   
+    elif opcode == 6:
         registers[r] = float8.float8_add(registers[x], registers[y])
 
     elif opcode == 7:
@@ -72,17 +74,18 @@ def execute(opcode, r, x, y, memory_data):
         print(f"INVALID INSTRUCTION at PC={(pc - 2) & 0xFF:02X}")
         halted = True
 
-def run(memory_data):
+
+def run(memory_data, start_address=0):
     global pc, ir, halted, steps
 
     registers[:] = [0] * 16
-    
-    pc = 0
+
+    pc = start_address
     ir = 0
     halted = False
     steps = 0
     output_list.clear()
-
+    
     while not halted and steps < MAX_STEPS:
         instruction = fetch(memory_data)
         opcode, r, x, y = decode(instruction)
