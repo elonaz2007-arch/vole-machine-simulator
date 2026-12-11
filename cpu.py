@@ -41,12 +41,17 @@ def execute(opcode, r, x, y, memory_data):
     elif opcode == 4:
         registers[y] = registers[x]
 
+    
     elif opcode == 5:
         result = registers[x] + registers[y]
         registers[r] = result & 0xFF
 
     elif opcode == 6:
-        registers[r] = float8.float8_add(registers[x], registers[y])
+        try:
+            registers[r] = float8.float8_add(registers[x], registers[y])
+        except float8.Float8OverflowError:
+            print("FLOAT OVERFLOW")
+            halted = True
 
     elif opcode == 7:
         registers[r] = registers[x] | registers[y]
@@ -85,7 +90,7 @@ def run(memory_data, start_address=0):
     halted = False
     steps = 0
     output_list.clear()
-    
+
     while not halted and steps < MAX_STEPS:
         instruction = fetch(memory_data)
         opcode, r, x, y = decode(instruction)
