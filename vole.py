@@ -24,6 +24,10 @@ def main():
     mem = memory.create_memory()
     if memory.load_program(mem, filename):
         cpu.run(mem, args.start)
+        print("START:", f"{args.start:02X}")
+        print("R1:", f"{cpu.registers[1]:02X}")
+        print("HALTED:", cpu.halted)
+        print("STEPS:", cpu.steps)
 
 if __name__ == "__main__":
     main()
