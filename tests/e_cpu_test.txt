@@ -1,0 +1,6 @@
+; E instruction integration test
+00: 243F
+02: 23A5
+04: E304
+06: C000
+3F: 00
