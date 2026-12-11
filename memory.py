@@ -1,3 +1,4 @@
+from float8 import decode_float8
 def create_memory():
     return [0] * 256
 
@@ -20,6 +21,33 @@ def execute_memory_io(opcode, r, x, y, registers, memory, output_list):
         address = (x << 4) | y
         value = registers[r]
         write_memory(memory, address, value)
+    elif opcode == 0xD:
+        address = registers[y]
+        value = read_memory(memory, address)
+        registers[r] = value
+    elif opcode == 0xE:
+        address = registers[y]
+        value = registers[r]
+        write_memory(memory, address, value)
+    elif opcode == 0xF:
+        value = registers[r]
+
+        if y == 0:
+            output_list.append(f"{value:02X}")
+        
+
+        elif y == 1:
+            signed_val = value - 256 if value >= 128 else value
+            output_list.append(str(signed_val))
+        
+
+        elif y == 2:
+            output_list.append(chr(value))
+        
+
+        elif y == 3:
+            output_list.append(str(decode_float8(value)))
+        
 
 
 
