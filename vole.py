@@ -1,14 +1,30 @@
-import sys
+import argparse
+
 import memory
 import cpu
 
+def parse_start_address(value):
+    hex_digits = "0123456789ABCDEFabcdef"
+
+    if len(value) != 2 or any(char not in hex_digits for char in value):
+        raise argparse.ArgumentTypeError("Start address must be two hexadecimal digits.")
+
+    return int(value, 16)
 def main():
-    # Komut satırından dosya verilmezse tests/halt_test.txt dosyasını kullan
-    filename = sys.argv[1] if len(sys.argv) > 1 else "tests/halt_test.txt"
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("filename")
+    parser.add_argument("--start", type=parse_start_address, default=0)
+
+    args = parser.parse_args()
+
+    
+    filename = args.filename
 
     mem = memory.create_memory()
     if memory.load_program(mem, filename):
-        cpu.run(mem)  # Arkadaşının cpu.py içindeki fonksiyon adı neyse onu yaz
+        cpu.run(mem, args.start)
 
 if __name__ == "__main__":
     main()
+
