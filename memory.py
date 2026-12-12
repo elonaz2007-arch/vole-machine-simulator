@@ -65,11 +65,11 @@ def load_program(memory, filename):
                     continue
         
                 if ":" not in line:
-                    errors.append(f"Line {line_number}: missing ':'")
+                    errors.append(f"Line {line_number}: missing ':' in '{line}'")
                     continue
         
                 if line.count(":") != 1:
-                    errors.append(f"Line {line_number}: invalid format")
+                    errors.append(f"Line {line_number}: invalid format in '{line}'")
                     continue
         
                 parts = line.split(":")
@@ -80,7 +80,7 @@ def load_program(memory, filename):
                 if len(address_text) != 2 or any(
                     char not in hex_digits for char in address_text
                 ):
-                    errors.append(f"Line {line_number}: invalid address")
+                    errors.append(f"Line {line_number}: invalid address in '{line}'")
                     continue
         
                 address = int(address_text, 16)
@@ -88,24 +88,31 @@ def load_program(memory, filename):
                 if len(value_text) not in (2, 4) or any(
                     char not in hex_digits for char in value_text
                 ):
-                    errors.append(f"Line {line_number}: invalid value")
+                    errors.append(f"Line {line_number}: invalid hex value '{line}'")
                     continue
         
                 if len(value_text) == 2:
                     data = int(value_text, 16)
                     pending_writes.append((address, data))
-        
-                elif len(value_text) == 4:
+
+                elif address == 0xFF:
+                    errors.append(
+                        f"Line {line_number}: instruction out of bounds in '{line}'"
+                    )
+                    continue
+
+                else:
                     first_byte = int(value_text[:2], 16)
                     second_byte = int(value_text[2:], 16)
-        
+
                     pending_writes.append((address, first_byte))
                     pending_writes.append((address + 1, second_byte))
         
             if errors:
+                print("LOAD ERRORS:")
                 for error in errors:
-                    print(error)
-        
+                    print(f"  {error}")
+                print(f"{len(errors)} error(s) found. Program not run.")
                 return False
                 
             for address, data in pending_writes:
