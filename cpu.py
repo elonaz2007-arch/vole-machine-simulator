@@ -33,56 +33,64 @@ def decode(instruction):
     y = instruction & 0xF
 
     return opcode, r, x, y
+
 def disassemble(instruction):
     opcode, r, x, y = decode(instruction)
 
     if opcode == 1:
-        return f"LOAD R{r}, [{(x << 4) | y:02X}]"
+        return f"LOAD R{r:X} <- [{(x << 4) | y:02X}]"
 
     elif opcode == 2:
-        return f"LOAD R{r}, #{(x << 4) | y:02X}"
+        return f"LOAD R{r:X} <- {(x << 4) | y:02X}"
 
     elif opcode == 3:
-        return f"STORE R{r}, [{(x << 4) | y:02X}]"
+        return f"STORE [{(x << 4) | y:02X}] <- R{r:X}"
 
     elif opcode == 4:
-        return f"MOVE R{y}, R{x}"
+        return f"MOVE R{y:X} <- R{x:X}"
 
     elif opcode == 5:
-        return f"ADD R{r}, R{x}, R{y}"
+        return f"ADD R{r:X} <- R{x:X} + R{y:X}"
 
     elif opcode == 6:
-        return f"FLOAT ADD R{r}, R{x}, R{y}"
+        return f"FLOAT ADD R{r:X} <- R{x:X} + R{y:X}"
 
     elif opcode == 7:
-        return f"OR R{r}, R{x}, R{y}"
+        return f"OR R{r:X} <- R{x:X} | R{y:X}"
 
     elif opcode == 8:
-        return f"AND R{r}, R{x}, R{y}"
+        return f"AND R{r:X} <- R{x:X} & R{y:X}"
 
     elif opcode == 9:
-        return f"XOR R{r}, R{x}, R{y}"
+        return f"XOR R{r:X} <- R{x:X} ^ R{y:X}"
 
     elif opcode == 10:
-        return f"ROTATE R{r}, {y}"
+        return f"ROTATE R{r:X}, {y}"
 
     elif opcode == 11:
-        return f"JUMP R{r}, {(x << 4) | y:02X}"
+        return f"JUMP R{r:X}, {(x << 4) | y:02X}"
 
     elif opcode == 12:
         return "HALT"
 
     elif opcode == 13:
-        return f"LOAD R{r}, [R{y}]"
+        return f"LOAD R{r:X} <- [R{y:X}]"
 
     elif opcode == 14:
-        return f"STORE R{r}, [R{y}]"
+        return f"STORE [R{y:X}] <- R{r:X}"
 
     elif opcode == 15:
-        return f"OUTPUT R{r}, MODE {y}"
+        modes = {
+            0: "hex",
+            1: "signed",
+            2: "char",
+            3: "float"
+        }
+        return f"OUT R{r:X} as {modes.get(y, 'unknown')}"
 
     else:
         return "INVALID INSTRUCTION"
+
 
 def execute(opcode, r, x, y, memory_data):
     global halted, pc, stop_reason, instruction_note
@@ -114,13 +122,16 @@ def execute(opcode, r, x, y, memory_data):
 
         registers[r] = result & 0xFF
 
+    
     elif opcode == 6:
         try:
             registers[r] = float8.float8_add(registers[x], registers[y])
         except float8.Float8OverflowError:
-            print("FLOAT OVERFLOW")
+            output_list.append("FLOAT OVERFLOW")
+            instruction_note = "FLOAT OVERFLOW"
             halted = True
             stop_reason = "FLOAT OVERFLOW"
+
 
     elif opcode == 7:
         registers[r] = registers[x] | registers[y]
@@ -141,14 +152,15 @@ def execute(opcode, r, x, y, memory_data):
         if registers[r] == registers[0]:
             pc = (x << 4) | y
 
+    
     elif opcode == 12:
         halted = True
-        stop_reason = "HALTED"
+        stop_reason = "HALT"
 
     elif opcode == 0:
-        print(f"INVALID INSTRUCTION at PC={(pc - 2) & 0xFF:02X}")
         halted = True
         stop_reason = "INVALID INSTRUCTION"
+
 
 def run(memory_data, start_address=0):
     global pc, ir, halted, steps, stop_reason, stop_pc, instruction_note
@@ -163,6 +175,11 @@ def run(memory_data, start_address=0):
     trace_list.clear()
     stop_reason = ""
     stop_pc = start_address
+    instruction_note = ""
+
+    trace_list.append(
+        "STEP PC IR    INSTRUCTION         EFFECT"
+    )
 
     while not halted and steps < MAX_STEPS:
         instruction_pc = pc
@@ -171,41 +188,53 @@ def run(memory_data, start_address=0):
         opcode, r, x, y = decode(instruction)
 
         steps += 1
+
         old_registers = registers.copy()
         old_memory = memory_data.copy()
+        old_output_count = len(output_list)
+
         instruction_note = ""
+
         execute(opcode, r, x, y, memory_data)
 
         stop_pc = instruction_pc
-        changes = []
 
+        effects = []
+
+        # Register changes
         for i in range(16):
             if old_registers[i] != registers[i]:
-                changes.append(
-                    f"R{i:X}: {old_registers[i]:02X} -> {registers[i]:02X}"
+                effects.append(
+                    f"R{i:X}={registers[i]:02X}"
                 )
 
-        change_text = ", ".join(changes) if changes else "No register changes"
-        memory_changes = []
-
+        # Memory changes
         for i in range(256):
             if old_memory[i] != memory_data[i]:
-                memory_changes.append(
-                    f"M[{i:02X}]: {old_memory[i]:02X} -> {memory_data[i]:02X}"
+                effects.append(
+                    f"[{i:02X}]={memory_data[i]:02X}"
                 )
 
-        memory_text = ", ".join(memory_changes) if memory_changes else "No memory changes"
+        
+        # Output changes
+        if opcode == 0xF and len(output_list) > old_output_count:
+            for output in output_list[old_output_count:]:
+                effects.append(f"output: {output}")
+
+        # Instruction notes
+        if instruction_note:
+            effects.append(instruction_note)
+
+        effect_text = " ".join(effects)
+
 
         trace_list.append(
-    f"STEP={steps} "
-    f"PC={instruction_pc:02X} "
-    f"IR={instruction:04X} "
-    f"{disassemble(instruction)} | "
-    f"{change_text} | {memory_text} | {instruction_note}"
-)
-
+            f"{steps:4d} "
+            f"{instruction_pc:02X} "
+            f"{instruction:04X}  "
+            f"{disassemble(instruction):<20} "
+            f"{effect_text}"
+        )
 
     if not halted and steps >= MAX_STEPS:
         stop_reason = "STEP LIMIT REACHED"
-        stop_pc = pc
-        print("STEP LIMIT REACHED")
