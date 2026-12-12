@@ -1,0 +1,11 @@
+; Test 1: Bellekten yukleme (1), sabit yukleme (2), bellege yazma (3) ve veri bolgesi
+00: 1021 ; R0 <- bellek[21]
+02: 1145 ; R1 <- bellek[45]
+04: 231F ; R3 <- 1F
+06: 3121 ; bellek[21] <- R1 (2B uzerine 8C yazilir)
+08: 3322 ; bellek[22] <- R3 (1F yazilir)
+0A: C000 ; HALT
+
+; Veri bolgesi
+21: 2B
+45: 8C
