@@ -47,6 +47,8 @@ def execute_memory_io(opcode, r, x, y, registers, memory, output_list):
 
         elif y == 3:
             output_list.append(str(decode_float8(value)))
+
+        
         
 
 
