@@ -1,0 +1,14 @@
+OUTPUT:
+TRACE:
+  STEP PC IR   INSTRUCTION         EFFECT
+     1 00 1021 LOAD R0 <- [21]            R0=2B
+     2 02 1145 LOAD R1 <- [45]            R1=8C
+     3 04 231F LOAD R3 <- 1F              R3=1F
+     4 06 3121 STORE [21] <- R1           [21]=8C
+     5 08 3322 STORE [22] <- R3           [22]=1F
+     6 0A C000 HALT                       halted
+FINAL STATE:
+  HALT at PC=0A after 6 steps
+  R0=2B R1=8C R2=00 R3=1F R4=00 R5=00 R6=00 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: [21]=8C [22]=1F
