@@ -1,0 +1,15 @@
+; Test 2: Dolayli LOAD (D), dolayli STORE (E) ve F komutunun dort cikti modu
+00: 2280 ; R2 <- 80 (dolayli erisim icin adres)
+02: D102 ; R1 <- bellek[R2]
+04: 231F ; R3 <- 1F
+06: E302 ; bellek[R2] <- R3
+08: 2448 ; R4 <- 48 (float degeri)
+0A: 2541 ; R5 <- 41 (ASCII A)
+0C: F101 ; R1'i signed decimal yazdir
+0E: F300 ; R3'u hexadecimal yazdir
+10: F502 ; R5'i ASCII karakter olarak yazdir
+12: F403 ; R4'u float olarak yazdir
+14: C000 ; HALT
+
+; Veri bolgesi
+80: 8C
