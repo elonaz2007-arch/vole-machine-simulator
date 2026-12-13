@@ -127,7 +127,7 @@ def execute(opcode, r, x, y, memory_data):
         try:
             registers[r] = float8.float8_add(registers[x], registers[y])
         except float8.Float8OverflowError:
-            output_list.append("FLOAT OVERFLOW")
+        
             instruction_note = "FLOAT OVERFLOW"
             halted = True
             stop_reason = "FLOAT OVERFLOW"
@@ -194,12 +194,16 @@ def run(memory_data, start_address=0):
         old_output_count = len(output_list)
 
         instruction_note = ""
-
+        pc_before_execute = pc
         execute(opcode, r, x, y, memory_data)
 
         stop_pc = instruction_pc
 
         effects = []
+
+        # PC değişikliği
+        if pc != pc_before_execute:
+            effects.append(f"PC: {pc_before_execute:02X} -> {pc:02X}")
 
         # Register changes
         for i in range(16):
@@ -215,7 +219,6 @@ def run(memory_data, start_address=0):
                     f"[{i:02X}]={memory_data[i]:02X}"
                 )
 
-        
         # Output changes
         if opcode == 0xF and len(output_list) > old_output_count:
             for output in output_list[old_output_count:]:
@@ -227,9 +230,8 @@ def run(memory_data, start_address=0):
 
         effect_text = " ".join(effects)
 
-
         line = f"{steps:>4} {instruction_pc:02X} {instruction:04X}  {disassemble(instruction):<20}{effect_text}".rstrip()
-        trace_list.append(line)  
+        trace_list.append(line)
 
     if not halted and steps >= MAX_STEPS:
         stop_reason = "STEP LIMIT REACHED"
