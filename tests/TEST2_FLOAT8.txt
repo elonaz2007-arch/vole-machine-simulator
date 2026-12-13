@@ -1,0 +1,6 @@
+; Test 2: Float8 tasmasi ve yazmacin korunmasi
+00: 235A ; R3 <- 5A
+02: 217E ; R1 <- 7.0
+04: 226E ; R2 <- 3.5
+06: 6312 ; FLOAT ADD R3 <- R1 + R2
+08: C000 ; HALT
