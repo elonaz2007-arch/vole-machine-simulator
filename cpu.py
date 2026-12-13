@@ -230,7 +230,7 @@ def run(memory_data, start_address=0):
 
         effect_text = " ".join(effects)
 
-        line = f"{steps:>4} {instruction_pc:02X} {instruction:04X}  {disassemble(instruction):<20}{effect_text}".rstrip()
+        line = f"{steps:>4} {instruction_pc:02X} {instruction:04X}  {disassemble(instruction):<30} {effect_text}".rstrip()
         trace_list.append(line)
 
     if not halted and steps >= MAX_STEPS:
