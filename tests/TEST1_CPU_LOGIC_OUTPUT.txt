@@ -1,0 +1,16 @@
+OUTPUT:
+
+TRACE:
+  STEP PC IR    INSTRUCTION         EFFECT
+     1 00 210C  LOAD R1 <- 0C                  R1=0C
+     2 02 220A  LOAD R2 <- 0A                  R2=0A
+     3 04 7312  OR R3 <- R1 | R2               R3=0E
+     4 06 8412  AND R4 <- R1 & R2              R4=08
+     5 08 9512  XOR R5 <- R1 ^ R2              R5=06
+     6 0A C000  HALT
+
+FINAL STATE:
+  HALT at PC=0A after 6 steps
+  R0=00 R1=0C R2=0A R3=0E R4=08 R5=06 R6=00 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: none

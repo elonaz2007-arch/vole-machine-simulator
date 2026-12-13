@@ -1,0 +1,15 @@
+OUTPUT:
+  -64
+
+TRACE:
+  STEP PC IR    INSTRUCTION         EFFECT
+     1 00 2103  LOAD R1 <- 03                  R1=03
+     2 02 A102  ROTATE R1, 2                   R1=C0
+     3 04 F101  OUT R1 as signed               output: -64
+     4 06 C000  HALT
+
+FINAL STATE:
+  HALT at PC=06 after 4 steps
+  R0=00 R1=C0 R2=00 R3=00 R4=00 R5=00 R6=00 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: none
