@@ -1,0 +1,12 @@
+OUTPUT:
+TRACE:
+  STEP PC IR    INSTRUCTION         EFFECT
+     1 00 235A  LOAD R3 <- 5A                  R3=5A
+     2 02 217E  LOAD R1 <- 7E                  R1=7E
+     3 04 226E  LOAD R2 <- 6E                  R2=6E
+     4 06 6312  FLOAT ADD R3 <- R1 + R2        FLOAT OVERFLOW
+FINAL STATE:
+  FLOAT OVERFLOW at PC=06 after 4 steps
+  R0=00 R1=7E R2=6E R3=5A R4=00 R5=00 R6=00 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: none
