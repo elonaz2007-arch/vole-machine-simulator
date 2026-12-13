@@ -1,0 +1,12 @@
+; Test 1: Float8 sifir toplama ve alt tasma durumlari
+00: 2100 ; R1 <- 00
+02: 227B ; R2 <- 7B (Float8 operandı)
+04: 6312 ; R3 <- Float8(R1 + R2)
+06: F303 ; R3 sonucunu Float8 olarak yazdir
+
+; Alt tasma durumu
+08: 2109 ; R1 <- 09
+0A: 2288 ; R2 <- 88
+0C: 6312 ; R3 <- Float8(R1 + R2)
+0E: F303 ; R3 sonucunu Float8 olarak yazdir
+10: C000 ; HALT
