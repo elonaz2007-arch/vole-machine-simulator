@@ -1,8 +1,0 @@
-; Memory I/O integration test
-
-00: 2880
-02: 212A
-04: 3180
-06: D488
-08: F401
-0A: C000

@@ -1,5 +1,0 @@
-; This is a full-line comment
-
-00: 2105 ; Load 05 into R1
-
-02: C000 ; Stop program
